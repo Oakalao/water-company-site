@@ -1,25 +1,30 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createOrder } from "@/app/(site)/zakhialga/actions";
 import { Honeypot } from "@/components/forms/Honeypot";
 import { Button } from "@/components/ui/Button";
 import { Field, TextareaField, controlClasses } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
+import { siteConfig } from "@/config/site";
 import {
   DISTRICTS,
   ORDER_TYPES,
   ORDER_TYPE_LABELS,
+  PRODUCT_CATEGORIES,
   TIME_SLOTS,
   TIME_SLOT_LABELS,
   type OrderType,
   type ProductCategory,
 } from "@/lib/constants";
-import { formatMNT } from "@/lib/format";
+import { formatMNT, todayInUlaanbaatar } from "@/lib/format";
 import {
+  MAX_ORDER_DAYS_AHEAD,
   MAX_QUANTITY,
   ORDER_TYPE_CATEGORIES,
   QTY_PREFIX,
+  addDays,
   orderFieldErrors,
   orderSchema,
   readOrderFormData,
@@ -27,15 +32,7 @@ import {
   type OrderFormState,
 } from "@/lib/validation/order";
 
-export type OrderProduct = { id: number; name: string; category: ProductCategory; priceMnt: number };
-
-type Props = {
-  products: OrderProduct[];
-  initialType: OrderType;
-  initialQuantities: Record<number, number>;
-  minDate: string;
-  maxDate: string;
-};
+export type OrderProduct = { id: number; slug: string; name: string; category: ProductCategory; priceMnt: number };
 
 const TYPE_HINTS: Record<OrderType, string> = {
   delivery: "Савтай ус гэр, оффист тань хүргэнэ.",
@@ -49,21 +46,75 @@ const ITEMS_HINTS: Record<OrderType, string> = {
   filter_change: "Солих шүүлтүүрээ сонгоно уу. Мэдэхгүй бол хоосон үлдээгээрэй, очиж шалгана.",
 };
 
-export function OrderForm({ products, initialType, initialQuantities, minDate, maxDate }: Props) {
+const ITEMS_LEGEND: Record<OrderType, string> = {
+  delivery: "Ус",
+  installation: "Төхөөрөмж",
+  filter_change: "Шүүлтүүр",
+};
+
+/** JS-гүй үед бүх бүлэг харагдана: аль үйлчилгээнд хамаарахыг бичнэ. */
+const GROUP_LABELS: Record<ProductCategory, string> = {
+  water: "Савтай ус (ус хүргэлтэд)",
+  purifier: "Ус цэвэршүүлэгч (суурилуулалтад)",
+  filter: "Шүүлтүүр (суурилуулалт, шүүлтүүр солиход)",
+};
+
+const TYPE_FOR_CATEGORY: Record<ProductCategory, OrderType> = {
+  water: "delivery",
+  purifier: "installation",
+  filter: "filter_change",
+};
+
+const noopSubscribe = () => () => {};
+
+/**
+ * Хуудас статик (Suspense-гүй) тул JS идэвхгүй үед ч форм харагдаж, server action-аар илгээгдэнэ.
+ * URL-ын ?type=, ?product= ба өнөөдрийн огноог зөвхөн client дээр уншина (progressive enhancement).
+ */
+export function OrderForm({ products }: { products: OrderProduct[] }) {
   const [state, formAction, pending] = useActionState(createOrder, {} satisfies OrderFormState);
-  const [type, setType] = useState<OrderType>(initialType);
-  const [quantities, setQuantities] = useState<Record<number, number>>(initialQuantities);
+  const [userType, setUserType] = useState<OrderType | null>(null);
+  const [userQuantities, setUserQuantities] = useState<Record<number, number>>({});
   const [clientErrors, setClientErrors] = useState<OrderFieldErrors | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const search = useSyncExternalStore(noopSubscribe, () => window.location.search, () => "");
+  const today = useSyncExternalStore(noopSubscribe, todayInUlaanbaatar, () => undefined);
+
+  const values = state.values ?? {};
+  const params = new URLSearchParams(search);
+  const preselected = products.find((p) => p.slug === params.get("product"));
+  const urlType = params.get("type");
+  const returnedType = (ORDER_TYPES as readonly string[]).includes(values.type ?? "")
+    ? (values.type as OrderType)
+    : null;
+  const type: OrderType =
+    userType ??
+    returnedType ??
+    (preselected
+      ? TYPE_FOR_CATEGORY[preselected.category]
+      : (ORDER_TYPES as readonly string[]).includes(urlType ?? "")
+        ? (urlType as OrderType)
+        : "delivery");
+
+  const quantityOf = (id: number) =>
+    userQuantities[id] ?? (values.quantities ? (values.quantities[id] ?? 0) : preselected?.id === id ? 1 : 0);
+  const allowed = ORDER_TYPE_CATEGORIES[type];
+  const total = products
+    .filter((p) => allowed.includes(p.category))
+    .reduce((sum, p) => sum + p.priceMnt * quantityOf(p.id), 0);
 
   const errors = clientErrors ?? state.fieldErrors ?? {};
-  const values = state.values ?? {};
-  const visibleProducts = products.filter((p) => ORDER_TYPE_CATEGORIES[type].includes(p.category));
-  const total = visibleProducts.reduce((sum, p) => sum + p.priceMnt * (quantities[p.id] ?? 0), 0);
   const errorCount = Object.keys(errors).length;
+
+  useEffect(() => {
+    if (state.ok) successRef.current?.focus();
+  }, [state.ok]);
 
   function setQuantity(id: number, raw: string) {
     const value = raw === "" ? 0 : Math.max(0, Math.min(MAX_QUANTITY, Math.trunc(Number(raw)) || 0));
-    setQuantities((prev) => ({ ...prev, [id]: value }));
+    setUserQuantities((prev) => ({ ...prev, [id]: value }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -77,6 +128,34 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
     setClientErrors(null);
   }
 
+  if (state.ok) {
+    return (
+      <div ref={successRef} tabIndex={-1} role="status" className="rounded-card border-2 border-primary bg-white p-6 md:p-8">
+        <h2 className="text-h3 font-semibold">Захиалга хүлээн авлаа</h2>
+        {state.orderNo ? (
+          <p className="mt-4 text-lead">
+            Захиалгын дугаар: <strong className="font-display text-h4 font-semibold">№{state.orderNo}</strong>
+          </p>
+        ) : null}
+        <p className="mt-4 max-w-prose text-lead">
+          Бид ажлын цагаар 30 минутын дотор таны утсанд залгаж, хүргэлт эсвэл мастер очих цагийг баталгаажуулна.
+        </p>
+        <p className="mt-4">
+          Асуух зүйл байвал{" "}
+          <a href={`tel:${siteConfig.contact.phone}`} className="font-medium text-primary underline underline-offset-4">
+            {siteConfig.contact.phoneDisplay}
+          </a>{" "}
+          дугаарт залгана уу.
+        </p>
+        <p className="mt-6">
+          <Link href="/" className="font-medium text-primary underline underline-offset-4">
+            Нүүр хуудас руу буцах
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form
       key={state.attempt ?? 0}
@@ -86,12 +165,7 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
       className="flex flex-col gap-10"
     >
       {state.message || errorCount > 0 ? (
-        <div
-          id="order-errors"
-          role="alert"
-          tabIndex={-1}
-          className="rounded-card border-2 border-danger bg-white p-5"
-        >
+        <div id="order-errors" role="alert" tabIndex={-1} className="rounded-card border-2 border-danger bg-white p-5">
           <p className="font-semibold text-danger">
             {state.message && !clientErrors ? state.message : "Формд алдаа байна. Тэмдэглэсэн талбаруудыг засна уу."}
           </p>
@@ -111,7 +185,7 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
                 name="type"
                 value={value}
                 checked={type === value}
-                onChange={() => setType(value)}
+                onChange={() => setUserType(value)}
                 className="mt-1 size-5 shrink-0 accent-primary focus-visible:outline-none"
               />
               <span>
@@ -124,58 +198,72 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
         {errors.type ? <p className="font-medium text-danger">{errors.type}</p> : null}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-4" aria-describedby="items-hint items-error">
-        <legend className="mb-1 font-display text-h4 font-semibold">
-          {type === "delivery" ? "Ус" : type === "installation" ? "Төхөөрөмж" : "Шүүлтүүр"}
-        </legend>
+      <fieldset className="flex flex-col gap-4" aria-describedby={errors.items ? "items-hint items-error" : "items-hint"}>
+        <legend className="mb-1 font-display text-h4 font-semibold">{hydrated ? ITEMS_LEGEND[type] : "Бараа"}</legend>
         <p id="items-hint" className="text-muted">
-          {ITEMS_HINTS[type]}
+          {hydrated
+            ? ITEMS_HINTS[type]
+            : "Сонгосон үйлчилгээндээ тохирох бараагаа тоо ширхэгээр нь оруулна уу. Ус хүргэлтэд дор хаяж нэг ус заавал сонгоно."}
         </p>
-        {visibleProducts.length === 0 ? (
-          <p>Одоогоор сонгох бараа алга. Утсаар захиална уу.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-white">
-            {visibleProducts.map((product) => {
-              const id = `${QTY_PREFIX}${product.id}`;
-              return (
-                <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <label htmlFor={id} className="min-w-0 flex-1">
-                    <span className="block font-medium">{product.name}</span>
-                    <span className="block text-muted">{formatMNT(product.priceMnt)} / ширхэг</span>
-                  </label>
-                  <input
-                    id={id}
-                    name={id}
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={MAX_QUANTITY}
-                    step={1}
-                    value={quantities[product.id] ? String(quantities[product.id]) : ""}
-                    placeholder="0"
-                    onChange={(event) => setQuantity(product.id, event.target.value)}
-                    aria-invalid={errors.items ? true : undefined}
-                    className={`${controlClasses} w-24! text-right`}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {PRODUCT_CATEGORIES.map((category) => {
+          const group = products.filter((p) => p.category === category);
+          if (group.length === 0) return null;
+          // JS-тэй үед зөвхөн сонгосон үйлчилгээний бүлэг; нуусан бүлгийн оролт disabled (илгээгдэхгүй).
+          const inactive = hydrated && !allowed.includes(category);
+          return (
+            <div key={category} hidden={inactive} className="flex flex-col gap-2">
+              {hydrated ? null : <h3 className="font-sans text-body font-semibold">{GROUP_LABELS[category]}</h3>}
+              <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-white">
+                {group.map((product) => {
+                  const id = `${QTY_PREFIX}${product.id}`;
+                  const qty = quantityOf(product.id);
+                  return (
+                    <li key={product.id} className="flex items-center justify-between gap-3 p-4">
+                      <label htmlFor={id} className="min-w-0 flex-1">
+                        <span className="block font-medium">{product.name}</span>
+                        <span className="block text-muted">{formatMNT(product.priceMnt)} / ширхэг</span>
+                      </label>
+                      <input
+                        id={id}
+                        name={id}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={MAX_QUANTITY}
+                        step={1}
+                        value={qty ? String(qty) : ""}
+                        placeholder="0"
+                        disabled={inactive}
+                        onChange={(event) => setQuantity(product.id, event.target.value)}
+                        aria-invalid={errors.items ? true : undefined}
+                        className={`${controlClasses} w-24! shrink-0 text-right`}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+        {products.length === 0 ? <p>Одоогоор сонгох бараа алга. Утсаар захиална уу.</p> : null}
         {errors.items ? (
           <p id="items-error" className="font-medium text-danger">
             {errors.items}
           </p>
         ) : null}
-        <p className="text-lead" aria-live="polite">
-          Нийт дүн: <strong className="font-semibold">{formatMNT(total)}</strong>
+        {hydrated ? (
+          <p className="text-lead" aria-live="polite">
+            Нийт дүн: <strong className="font-semibold">{formatMNT(total)}</strong>
+          </p>
+        ) : null}
+        <p className="text-muted">
+          Эцсийн дүнг бид баталгаажуулах үед хэлнэ. Төлбөрийг хүргэлтийн үед бэлнээр эсвэл дансаар төлнө.
         </p>
-        <p className="text-muted">Эцсийн дүнг бид баталгаажуулах үед хэлнэ. Төлбөрийг хүргэлтийн үед бэлнээр эсвэл дансаар төлнө.</p>
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-4 font-display text-h4 font-semibold">Холбоо барих, хаяг</legend>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid items-start gap-5 md:grid-cols-2">
           <Field
             name="customer_name"
             label="Нэр"
@@ -199,15 +287,15 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
           />
         </div>
         <div className="md:max-w-sm">
-        <Select
-          name="district"
-          label="Дүүрэг"
-          required
-          placeholder="Дүүргээ сонгоно уу"
-          options={DISTRICTS.map((d) => ({ value: d, label: d }))}
-          defaultValue={values.district ?? ""}
-          error={errors.district}
-        />
+          <Select
+            name="district"
+            label="Дүүрэг"
+            required
+            placeholder="Дүүргээ сонгоно уу"
+            options={DISTRICTS.map((d) => ({ value: d, label: d }))}
+            defaultValue={values.district ?? ""}
+            error={errors.district}
+          />
         </div>
         <TextareaField
           name="address"
@@ -224,15 +312,16 @@ export function OrderForm({ products, initialType, initialQuantities, minDate, m
 
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-4 font-display text-h4 font-semibold">Хэзээ</legend>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid items-start gap-5 md:grid-cols-2">
           <Field
             name="preferred_date"
             label="Огноо"
             type="date"
             required
-            min={minDate}
-            max={maxDate}
-            defaultValue={values.preferred_date ?? minDate}
+            min={today}
+            max={today ? addDays(today, MAX_ORDER_DAYS_AHEAD) : undefined}
+            hint={`Өнөөдрөөс хойш ${MAX_ORDER_DAYS_AHEAD} хоногийн дотор`}
+            defaultValue={values.preferred_date ?? today}
             error={errors.preferred_date}
           />
           <Select

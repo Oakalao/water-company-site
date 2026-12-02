@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -40,6 +39,12 @@ export async function createOrder(prev: OrderFormState, formData: FormData): Pro
   const attempt = (prev.attempt ?? 0) + 1;
   const raw = readOrderFormData(formData);
   const values = {
+    type: raw.type,
+    quantities: Object.fromEntries(
+      raw.items
+        .filter((item) => Number.isInteger(item.productId) && Number.isInteger(item.quantity))
+        .map((item) => [item.productId, item.quantity]),
+    ),
     customer_name: raw.customer_name,
     phone: raw.phone,
     district: raw.district,
@@ -52,7 +57,7 @@ export async function createOrder(prev: OrderFormState, formData: FormData): Pro
   // Honeypot: хүн харахгүй талбар бөглөгдсөн бол бот. Амжилттай мэт харуулна.
   const honeypot = formData.get("website");
   if (typeof honeypot === "string" && honeypot.length > 0) {
-    redirect("/zakhialga/amjilttai");
+    return { ok: true, attempt };
   }
 
   const parsed = orderSchema.safeParse(raw);
@@ -91,5 +96,6 @@ export async function createOrder(prev: OrderFormState, formData: FormData): Pro
       : { message: known.message, values, attempt };
   }
 
-  redirect(`/zakhialga/amjilttai?no=${data[0].order_no}`);
+  // Redirect биш: JS-гүй (progressive enhancement) үед ч хариу нь энэ хуудсанд харагдана.
+  return { ok: true, orderNo: data[0].order_no, attempt };
 }

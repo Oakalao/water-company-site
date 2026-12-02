@@ -79,9 +79,15 @@ export type OrderField = "type" | "customer_name" | "phone" | "district" | "addr
 export type OrderFieldErrors = Partial<Record<OrderField, string>>;
 
 /** Формын текст талбарууд (алдааны дараа буцааж бөглөхөд). */
-export type OrderFormValues = Partial<Record<Exclude<OrderField, "items" | "type">, string>>;
+export type OrderFormValues = Partial<Record<Exclude<OrderField, "items">, string>> & {
+  /** productId → тоо ширхэг (JS-гүй үед алдааны дараа буцааж бөглөхөд). */
+  quantities?: Record<number, number>;
+};
 
 export type OrderFormState = {
+  /** Амжилттай. orderNo нь honeypot үед байхгүй. */
+  ok?: boolean;
+  orderNo?: number;
   message?: string;
   fieldErrors?: OrderFieldErrors;
   values?: OrderFormValues;
