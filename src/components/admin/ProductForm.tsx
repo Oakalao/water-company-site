@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { saveProduct } from "@/app/admin/(protected)/actions";
-import { Button } from "@/components/ui/Button";
-import { Field, FieldFrame, TextareaField, controlClasses, describedBy } from "@/components/ui/Field";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { Field, FieldFrame, TextareaField, describedBy } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { PRODUCT_CATEGORIES, PRODUCT_CATEGORY_LABELS } from "@/lib/constants";
 import type { AdminProduct } from "@/lib/data/admin";
@@ -137,17 +137,7 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
         />
       </div>
 
-      <FieldFrame id="image" label="Зураг" hint="JPG, PNG, WebP, 2MB хүртэл. Сонгохгүй бол одоогийнх хэвээр." error={errors.image}>
-        <input
-          id="image"
-          name="image"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-invalid={errors.image ? true : undefined}
-          aria-describedby={describedBy("image", "hint", errors.image)}
-          className={`${controlClasses} file:mr-3 file:rounded-input file:border-0 file:bg-primary-tint file:px-3 file:py-1.5 file:font-medium file:text-ink`}
-        />
-      </FieldFrame>
+      <ImagePicker error={errors.image} />
 
       {product?.imageUrl ? (
         <div className="flex flex-wrap items-center gap-4">
@@ -184,5 +174,46 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Хөтчийн "Choose File" (англи) товчны оронд монгол товч. Жинхэнэ file input нь sr-only
+ * хэвээр (гар, дэлгэц уншигчид ажиллана), label нь товч мэт харагдана.
+ * Формын key солигдоход (сервер хариу) хамт дахин mount хийгдэж нэр нь цэвэрлэгдэнэ.
+ */
+function ImagePicker({ error }: { error?: string }) {
+  const [fileName, setFileName] = useState("");
+  const hint = "JPG, PNG, WebP, 2MB хүртэл. Сонгохгүй бол одоогийнх хэвээр.";
+
+  return (
+    <FieldFrame id="image" label="Зураг" hint={hint} error={error}>
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          id="image"
+          name="image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[describedBy("image", hint, error), "image-file-name"].filter(Boolean).join(" ")}
+          onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+          className="peer sr-only"
+        />
+        <label
+          htmlFor="image"
+          aria-hidden="true"
+          className={buttonClasses({
+            variant: "secondary",
+            className:
+              "cursor-pointer peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary",
+          })}
+        >
+          Зураг сонгох
+        </label>
+        <span id="image-file-name" className="min-w-0 break-all text-muted">
+          {fileName || "Файл сонгоогүй"}
+        </span>
+      </div>
+    </FieldFrame>
   );
 }

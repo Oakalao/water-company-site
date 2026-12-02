@@ -8,9 +8,10 @@ const moneyFormatter = new Intl.NumberFormat(siteConfig.locale, {
   maximumFractionDigits: 0,
 });
 
+// Бүх газар "2026 оны 12-р сарын 3" (month: short) хэлбэрээр нэгтгэнэ.
 const dateFormatter = new Intl.DateTimeFormat(siteConfig.locale, {
   year: "numeric",
-  month: "long",
+  month: "short",
   day: "numeric",
   timeZone: siteConfig.timeZone,
 });

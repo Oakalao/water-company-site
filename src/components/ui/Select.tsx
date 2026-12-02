@@ -10,6 +10,7 @@ type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "name"> & {
   placeholder?: string;
   hint?: string;
   error?: string;
+  optionalNote?: boolean;
 };
 
 export function Select({
@@ -21,12 +22,13 @@ export function Select({
   error,
   id,
   required,
+  optionalNote,
   className,
   ...props
 }: SelectProps) {
   const fieldId = id ?? name;
   return (
-    <FieldFrame id={fieldId} label={label} hint={hint} error={error} required={required}>
+    <FieldFrame id={fieldId} label={label} hint={hint} error={error} required={required} optionalNote={optionalNote}>
       <div className="relative">
         <select
           id={fieldId}

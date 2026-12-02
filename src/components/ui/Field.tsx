@@ -12,16 +12,18 @@ type FieldFrameProps = {
   hint?: string;
   error?: string;
   required?: boolean;
+  /** false бол "(заавал биш)" тэмдэглэгээг харуулахгүй (жишээ нь шүүлтийн select). */
+  optionalNote?: boolean;
   children: ReactNode;
 };
 
 /** Label, тайлбар, алдааг нэг загвараар байрлуулна. */
-export function FieldFrame({ id, label, hint, error, required, children }: FieldFrameProps) {
+export function FieldFrame({ id, label, hint, error, required, optionalNote = true, children }: FieldFrameProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-medium">
         {label}
-        {required ? null : <span className="font-normal text-muted"> (заавал биш)</span>}
+        {required || !optionalNote ? null : <span className="font-normal text-muted"> (заавал биш)</span>}
       </label>
       {hint ? (
         <p id={`${id}-hint`} className="text-muted">

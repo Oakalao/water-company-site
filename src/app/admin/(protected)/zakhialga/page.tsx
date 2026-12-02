@@ -39,6 +39,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           name="tolov"
           label="Төлөв"
           placeholder="Бүх төлөв"
+          optionalNote={false}
           options={ORDER_STATUSES.map((s) => ({ value: s, label: STATUS_FILTER_LABELS[s] }))}
           defaultValue={status ?? ""}
         />
@@ -46,6 +47,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
           name="torol"
           label="Төрөл"
           placeholder="Бүх төрөл"
+          optionalNote={false}
           options={ORDER_TYPES.map((t) => ({ value: t, label: ORDER_TYPE_LABELS[t] }))}
           defaultValue={type ?? ""}
         />
