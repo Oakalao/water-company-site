@@ -9,7 +9,7 @@ export function Header() {
     <header className="relative z-30 border-b border-line bg-bg">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 md:py-4">
         <Link href="/" className="font-display text-lead font-semibold tracking-tight whitespace-nowrap">
-          {siteConfig.name}
+          <span translate="no">{siteConfig.name}</span>
         </Link>
 
         <nav aria-label="Үндсэн цэс" className="hidden lg:block">

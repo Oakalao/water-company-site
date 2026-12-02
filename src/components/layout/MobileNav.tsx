@@ -27,7 +27,7 @@ export function MobileNav() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-button border-2 border-ink px-3 font-medium"
+        className="inline-flex min-h-11 items-center gap-2 rounded-button border-2 border-ink px-3 font-medium hover:bg-white"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5">
           {open ? (
@@ -48,7 +48,7 @@ export function MobileNav() {
         <NavLinks
           onNavigate={close}
           className="flex flex-col"
-          linkClassName="block border-b border-line py-4 text-lead font-medium aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+          linkClassName="block border-b border-line py-4 text-lead font-medium hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline aria-[current=page]:underline-offset-4"
         />
         <a
           href={`tel:${siteConfig.contact.phone}`}

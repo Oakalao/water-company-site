@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Холбоо барих",
   description: "Утас, имэйл, хаяг, ажлын цаг. Зурвас үлдээх форм.",
-};
+  path: "/kholboo-barikh",
+});
 
 export default function ContactPage() {
   const { contact } = siteConfig;

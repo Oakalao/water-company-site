@@ -23,7 +23,7 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
   const back = backParams.size ? `/admin/zurvas?${backParams}` : "/admin/zurvas";
 
   const tabClass =
-    "inline-flex min-h-11 items-center rounded-button border-2 border-ink px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white";
+    "inline-flex min-h-11 items-center rounded-button border-2 border-ink px-4 font-medium hover:bg-white aria-[current=page]:bg-ink aria-[current=page]:text-white";
 
   return (
     <div className="flex flex-col gap-8">

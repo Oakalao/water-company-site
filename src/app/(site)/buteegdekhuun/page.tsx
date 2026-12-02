@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ProductCard } from "@/components/products/ProductCard";
@@ -7,10 +8,11 @@ import { siteConfig } from "@/config/site";
 import { PRODUCT_CATEGORIES, PRODUCT_CATEGORY_LABELS, type ProductCategory } from "@/lib/constants";
 import { getActiveProducts } from "@/lib/data/products";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Бүтээгдэхүүн",
   description: "Савтай ундны ус, ус цэвэршүүлэгч төхөөрөмж, сэлбэг шүүлтүүр.",
-};
+  path: "/buteegdekhuun",
+});
 
 function parseCategory(value: string | string[] | undefined): ProductCategory | null {
   return typeof value === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(value)
@@ -58,7 +60,7 @@ async function ProductCatalog({ searchParams }: { searchParams: PageProps<"/bute
                 href={filter.href}
                 scroll={false}
                 aria-current={filter.current ? "page" : undefined}
-                className="inline-flex min-h-11 items-center rounded-button border-2 border-ink px-4 font-medium aria-[current=page]:bg-ink aria-[current=page]:text-white"
+                className="inline-flex min-h-11 items-center rounded-button border-2 border-ink px-4 font-medium hover:bg-white aria-[current=page]:bg-ink aria-[current=page]:text-white"
               >
                 {filter.label}
               </Link>

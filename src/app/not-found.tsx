@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-16 md:py-24">
       <Link href="/" className="font-display text-lead font-semibold">
-        {siteConfig.name}
+        <span translate="no">{siteConfig.name}</span>
       </Link>
       <h1 className="mt-12 text-h3 font-semibold md:text-h2">Хуудас олдсонгүй</h1>
       <p className="mt-4 max-w-prose text-lead">

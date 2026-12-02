@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="bg-ink text-white">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-3">
-          <p className="font-display text-lead font-semibold">{siteConfig.name}</p>
+          <p translate="no" className="font-display text-lead font-semibold">{siteConfig.name}</p>
           <p className="max-w-prose">{siteConfig.tagline}</p>
         </div>
 
@@ -72,7 +72,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/20">
-        <p className="mx-auto w-full max-w-6xl px-4 py-5">© {siteConfig.name}</p>
+        <p className="mx-auto w-full max-w-6xl px-4 py-5">© <span translate="no">{siteConfig.name}</span></p>
       </div>
     </footer>
   );

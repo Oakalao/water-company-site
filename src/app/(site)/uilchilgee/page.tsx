@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { coverageNote, services } from "@/content/services";
 import { formatMNT } from "@/lib/format";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Үйлчилгээ",
   description: "Ундны ус хүргэлт, ус цэвэршүүлэгч суурилуулалт, шүүлтүүр солих үйлчилгээ.",
-};
+  path: "/uilchilgee",
+});
 
 export default function ServicesPage() {
   return (

@@ -16,7 +16,7 @@ export function OrderList({ orders }: { orders: AdminOrderRow[] }) {
           >
             <span className="font-display font-semibold">№{order.orderNo}</span>
             <span className="min-w-0">
-              <span className="block font-medium">
+              <span className="block font-medium break-words">
                 {order.customerName} <span className="font-normal text-muted">{order.phone}</span>
               </span>
               <span className="block text-muted">
@@ -27,7 +27,7 @@ export function OrderList({ orders }: { orders: AdminOrderRow[] }) {
               <span className="block">{formatDate(order.preferredDate)}</span>
               <span className="block text-muted">Ирсэн: {formatDateTime(order.createdAt)}</span>
             </span>
-            <span className="font-medium">{formatMNT(order.totalMnt)}</span>
+            <span className="font-medium tabular-nums">{formatMNT(order.totalMnt)}</span>
             <span>
               <Badge tone={order.status}>{orderStatusLabel(order.status, order.type)}</Badge>
             </span>

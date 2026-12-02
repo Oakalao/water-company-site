@@ -34,7 +34,7 @@ export function ProductCard({ product, headingLevel = "h3" }: { product: Product
         <Heading className="font-sans text-lead font-semibold">{product.name}</Heading>
         {product.description ? <p className="text-muted">{product.description}</p> : null}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
-          <p className="text-lead font-semibold">{formatMNT(product.priceMnt)}</p>
+          <p className="text-lead font-semibold tabular-nums">{formatMNT(product.priceMnt)}</p>
           <ButtonLink
             href={`/zakhialga?product=${product.slug}`}
             variant="secondary"

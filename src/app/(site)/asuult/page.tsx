@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { siteConfig } from "@/config/site";
 import { faqGroups } from "@/content/faq";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Түгээмэл асуулт",
   description: "Хүргэлт, цэвэршүүлэгч, шүүлтүүр, төлбөрийн талаарх түгээмэл асуултууд.",
-};
+  path: "/asuult",
+});
 
 export default function FaqPage() {
   return (

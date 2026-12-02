@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { OrderForm, type OrderProduct } from "@/components/forms/OrderForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { siteConfig } from "@/config/site";
 import { getActiveProducts } from "@/lib/data/products";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Захиалга",
   description: "Ундны ус, ус цэвэршүүлэгч суурилуулалт, шүүлтүүр солих захиалга өгөх.",
-};
+  path: "/zakhialga",
+});
 
 // Suspense/searchParams-гүй статик хуудас: JS идэвхгүй үед ч форм шууд харагдана.
 export default async function OrderPage() {

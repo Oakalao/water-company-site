@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { Golos_Text, Unbounded } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { rootOpenGraph } from "@/lib/metadata";
 import "./globals.css";
 
 const unbounded = Unbounded({
@@ -23,10 +24,14 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
+  openGraph: rootOpenGraph(),
+  twitter: { card: "summary" },
 };
 
 export const viewport: Viewport = {
-  themeColor: siteConfig.colors.primary,
+  // Хуудасны дэвсгэртэй ижил (хөтчийн хэрэгслийн мөр)
+  themeColor: siteConfig.colors.bg,
 };
 
 /** site.ts-ийн өнгийг --brand-* CSS хувьсагч болгоно (primaryDark → --brand-primary-dark). */

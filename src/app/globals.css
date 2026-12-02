@@ -92,6 +92,36 @@
     outline-offset: 2px;
   }
 
+  /* Бараан/усан дэвсгэр дээр primary outline харагдахгүй тул цагаан */
+  .bg-ink :focus-visible,
+  .bg-primary :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  /* Текст холбоос: hover дээр зураас тодорно (өнгө/анимацигүй) */
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Давхар товшилтын zoom саатлыг арилгана; tap тодруулгыг өөрсдийн focus-оор */
+  a,
+  button,
+  input,
+  label,
+  select,
+  summary,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

@@ -90,6 +90,8 @@ export function ContactForm() {
         label="Имэйл"
         type="email"
         autoComplete="email"
+        spellCheck={false}
+        autoCapitalize="none"
         maxLength={200}
         defaultValue={values.email}
         error={errors.email}

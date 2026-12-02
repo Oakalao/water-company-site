@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { saveProduct } from "@/app/admin/(protected)/actions";
 import { Button } from "@/components/ui/Button";
 import { Field, FieldFrame, TextareaField, controlClasses, describedBy } from "@/components/ui/Field";
@@ -22,6 +22,15 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
     {} satisfies ProductFormState,
   );
   const [clientErrors, setClientErrors] = useState<ProductFieldErrors | null>(null);
+  const [dirty, setDirty] = useState(false);
+
+  // Хадгалаагүй өөрчлөлттэй хуудсыг хаах/шинэчлэхэд анхааруулна.
+  useEffect(() => {
+    if (!dirty || pending) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, pending]);
 
   const errors = clientErrors ?? state.fieldErrors ?? {};
   const v = state.values;
@@ -43,6 +52,8 @@ export function ProductForm({ product }: { product: AdminProduct | null }) {
       key={state.attempt ?? 0}
       action={formAction}
       onSubmit={handleSubmit}
+      onChange={() => setDirty(true)}
+      autoComplete="off"
       noValidate
       encType="multipart/form-data"
       className="flex max-w-3xl flex-col gap-6"

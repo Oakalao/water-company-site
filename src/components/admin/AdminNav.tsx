@@ -22,7 +22,7 @@ export function AdminNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="inline-flex min-h-11 items-center border-b-3 border-transparent px-2 font-medium aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                className="inline-flex min-h-11 items-center border-b-3 border-transparent px-2 font-medium hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
               >
                 {item.label}
               </Link>

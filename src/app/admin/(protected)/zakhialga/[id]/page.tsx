@@ -96,7 +96,7 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
                         {item.quantity} × {formatMNT(item.unitPriceMnt)}
                       </span>
                     </span>
-                    <span className="font-medium">{formatMNT(item.quantity * item.unitPriceMnt)}</span>
+                    <span className="font-medium tabular-nums">{formatMNT(item.quantity * item.unitPriceMnt)}</span>
                   </li>
                 ))}
               </ul>
@@ -105,7 +105,7 @@ export default async function AdminOrderPage({ params, searchParams }: PageProps
             )}
             <p className="mt-4 flex justify-between border-t-2 border-ink pt-4 text-lead font-semibold">
               <span>Нийт</span>
-              <span>{formatMNT(order.totalMnt)}</span>
+              <span className="tabular-nums">{formatMNT(order.totalMnt)}</span>
             </p>
           </section>
         </div>

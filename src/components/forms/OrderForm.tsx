@@ -212,7 +212,7 @@ export function OrderForm({ products }: { products: OrderProduct[] }) {
           const inactive = hydrated && !allowed.includes(category);
           return (
             <div key={category} hidden={inactive} className="flex flex-col gap-2">
-              {hydrated ? null : <h3 className="font-sans text-body font-semibold">{GROUP_LABELS[category]}</h3>}
+              {hydrated ? null : <p className="font-semibold">{GROUP_LABELS[category]}</p>}
               <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-white">
                 {group.map((product) => {
                   const id = `${QTY_PREFIX}${product.id}`;
@@ -233,6 +233,7 @@ export function OrderForm({ products }: { products: OrderProduct[] }) {
                         step={1}
                         value={qty ? String(qty) : ""}
                         placeholder="0"
+                        autoComplete="off"
                         disabled={inactive}
                         onChange={(event) => setQuantity(product.id, event.target.value)}
                         aria-invalid={errors.items ? true : undefined}
@@ -253,7 +254,7 @@ export function OrderForm({ products }: { products: OrderProduct[] }) {
         ) : null}
         {hydrated ? (
           <p className="text-lead" aria-live="polite">
-            Нийт дүн: <strong className="font-semibold">{formatMNT(total)}</strong>
+            Нийт дүн: <strong className="font-semibold tabular-nums">{formatMNT(total)}</strong>
           </p>
         ) : null}
         <p className="text-muted">

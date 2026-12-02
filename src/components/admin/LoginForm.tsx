@@ -71,6 +71,8 @@ export function LoginForm() {
         type="email"
         autoComplete="username"
         inputMode="email"
+        spellCheck={false}
+        autoCapitalize="none"
         required
         defaultValue={state.email}
         error={errors.email}

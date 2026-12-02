@@ -28,7 +28,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
             href="/admin"
             className="font-display font-semibold"
           >
-            {siteConfig.name}
+            <span translate="no">{siteConfig.name}</span>
             <span className="ml-2 font-normal text-muted">Админ</span>
           </Link>
           <div className="flex items-center gap-3">

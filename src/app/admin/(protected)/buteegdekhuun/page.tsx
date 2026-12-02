@@ -51,7 +51,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                   <span className="block text-muted">{product.slug}</span>
                 </span>
                 <span className="col-start-2 md:col-start-auto">{PRODUCT_CATEGORY_LABELS[product.category]}</span>
-                <span className="col-start-2 font-medium md:col-start-auto">{formatMNT(product.priceMnt)}</span>
+                <span className="col-start-2 font-medium tabular-nums md:col-start-auto">{formatMNT(product.priceMnt)}</span>
                 <span className="col-start-2 md:col-start-auto">
                   <Badge tone={product.isActive ? "confirmed" : "cancelled"}>
                     {product.isActive ? "Идэвхтэй" : "Идэвхгүй"}
