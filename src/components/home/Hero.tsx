@@ -22,8 +22,7 @@ export function Hero() {
       className="relative isolate overflow-hidden"
       style={{ "--waterline": "56%" } as CSSProperties}
     >
-      {/* Дэлгэцийн өндрөөр дүүргэж контентыг доош шахна → хуурай хэсэг ~60%, ус ~40% */}
-      <div className="mx-auto grid min-h-[calc(100svh-4.25rem)] w-full max-w-6xl content-end items-end gap-10 px-4 pt-16 pb-12 md:min-h-[calc(100svh-4.75rem)] md:grid-cols-[minmax(0,1fr)_auto] md:pb-16 lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl items-end gap-10 px-4 pt-10 pb-12 sm:pt-14 md:grid-cols-[minmax(0,1fr)_auto] md:pt-16 md:pb-16 lg:gap-16">
         <div className="min-w-0">
           <div className="relative max-w-3xl">
             <h1 id="hero-title" className={`${headlineClasses} text-ink`}>
@@ -67,7 +66,11 @@ export function Hero() {
           </div>
         </div>
 
-        <BottleIllustration className="relative z-10 hidden w-52 md:block lg:w-64" />
+        {/* Сав баганын өндрийг сунгахгүй: доод ирмэгээр тулж дээш гарна.
+            Бие нь хагас тунгалаг тул доторх ус = гадна талын ус (түвшин яг таарна). */}
+        <div className="relative z-10 hidden w-44 self-stretch md:block lg:w-52">
+          <BottleIllustration className="absolute right-0 bottom-0 w-full" />
+        </div>
       </div>
     </section>
   );
