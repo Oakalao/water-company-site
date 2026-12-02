@@ -3,6 +3,8 @@ import { siteConfig } from "@/config/site";
 const moneyFormatter = new Intl.NumberFormat(siteConfig.locale, {
   style: "currency",
   currency: siteConfig.currency,
+  // "symbol" нь зарим браузерт "MNT" гэж гарна; narrowSymbol үргэлж ₮.
+  currencyDisplay: "narrowSymbol",
   maximumFractionDigits: 0,
 });
 
@@ -24,7 +26,13 @@ const dateTimeFormatter = new Intl.DateTimeFormat(siteConfig.locale, {
 
 /** 15000 → "₮15,000" (mn-MN) */
 export function formatMNT(amount: number): string {
-  return moneyFormatter.format(amount);
+  // Node, браузерын ICU тэмдэгт ба тооны хооронд зай өөр тавьдаг тул (hydration зөрөх)
+  // зайг хасаж нэг хэлбэрт оруулна.
+  return moneyFormatter
+    .formatToParts(amount)
+    .filter((part) => part.type !== "literal")
+    .map((part) => part.value)
+    .join("");
 }
 
 /** "2026-12-05" эсвэл Date → "2026 оны 12-р сарын 5" */
