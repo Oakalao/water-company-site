@@ -49,6 +49,6 @@ export async function getActiveProducts(): Promise<Product[]> {
     .sort((a, b) => PRODUCT_CATEGORIES.indexOf(a.category) - PRODUCT_CATEGORIES.indexOf(b.category));
 }
 
-function productImageUrl(path: string) {
+export function productImageUrl(path: string) {
   return `${supabaseEnv.url}/storage/v1/object/public/product-images/${encodeURI(path)}`;
 }

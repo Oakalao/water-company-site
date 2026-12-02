@@ -8,6 +8,10 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Админы бүтээгдэхүүний зураг (2MB) + multipart-ийн нэмэлт байт
+    serverActions: { bodySizeLimit: "3mb" },
+  },
   images: {
     remotePatterns: supabaseHost
       ? [

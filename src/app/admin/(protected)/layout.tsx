@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { signOut } from "@/app/admin/actions";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { siteConfig } from "@/config/site";
 import { requireAdmin } from "@/lib/auth";
 
@@ -31,7 +32,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
             <span className="ml-2 font-normal text-muted">Админ</span>
           </Link>
           <div className="flex items-center gap-3">
-            {admin.email ? <span className="text-muted">{admin.email}</span> : null}
+            {admin.email ? <span className="hidden text-muted sm:inline">{admin.email}</span> : null}
             <form action={signOut}>
               <button
                 type="submit"
@@ -43,6 +44,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
+      <AdminNav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
     </>
   );

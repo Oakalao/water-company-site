@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ComponentProps } from "react";
 
 // Hover дээр зөвхөн өнгө солигдоно — transition/анимаци байхгүй.
 
-export type ButtonVariant = "primary" | "secondary" | "inverse" | "inverse-outline";
+export type ButtonVariant = "primary" | "secondary" | "inverse" | "inverse-outline" | "danger";
 export type ButtonSize = "md" | "lg";
 
 const base =
@@ -18,6 +18,8 @@ const variants: Record<ButtonVariant, string> = {
   // Усан дээр (primary дэвсгэр): цагаан товч, primary текст 5.06:1
   inverse: "bg-white text-primary hover:bg-bg",
   "inverse-outline": "border-2 border-white text-white hover:bg-primary-dark",
+  // Устгах гэх мэт буцаалтгүй үйлдэл: цагаан/danger 6.5:1
+  danger: "bg-danger text-white hover:underline",
 };
 
 const sizes: Record<ButtonSize, string> = {
