@@ -2,6 +2,8 @@
 
 import { useActionState, useState, useSyncExternalStore, type FormEvent } from "react";
 import { signIn } from "@/app/admin/actions";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { safeNext } from "@/lib/safe-next";
 import {
   loginFieldErrors,
@@ -52,68 +54,40 @@ export function LoginForm() {
       <input type="hidden" name="next" value={next} />
 
       {notice && !message ? (
-        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p role="status" className="rounded-input border border-accent bg-accent-tint px-3 py-2">
           {notice}
         </p>
       ) : null}
 
       {message ? (
-        <p role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-input border-2 border-danger bg-white px-3 py-2 font-medium text-danger">
           {message}
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium">
-          Имэйл
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          inputMode="email"
-          required
-          defaultValue={state.email}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          className="rounded-md border border-slate-400 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 aria-invalid:border-red-600"
-        />
-        {errors.email ? (
-          <p id="email-error" className="text-sm text-red-700">
-            {errors.email}
-          </p>
-        ) : null}
-      </div>
+      <Field
+        name="email"
+        label="Имэйл"
+        type="email"
+        autoComplete="username"
+        inputMode="email"
+        required
+        defaultValue={state.email}
+        error={errors.email}
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium">
-          Нууц үг
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={errors.password ? "password-error" : undefined}
-          className="rounded-md border border-slate-400 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 aria-invalid:border-red-600"
-        />
-        {errors.password ? (
-          <p id="password-error" className="text-sm text-red-700">
-            {errors.password}
-          </p>
-        ) : null}
-      </div>
+      <Field
+        name="password"
+        label="Нууц үг"
+        type="password"
+        autoComplete="current-password"
+        required
+        error={errors.password}
+      />
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-sky-800 px-4 py-2.5 font-medium text-white hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Нэвтэрч байна…" : "Нэвтрэх"}
-      </button>
+      </Button>
     </form>
   );
 }

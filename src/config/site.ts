@@ -17,11 +17,31 @@ export const siteConfig = {
     alt: "Цэнгэг Ус лого",
   },
 
-  // Брэндийн үндсэн өнгө (дизайн системийн алхамд эцэслэнэ)
+  // Брэндийн өнгө — ЦОРЫН ГАНЦ эх сурвалж. layout.tsx эдгээрийг <html>-д
+  // CSS хувьсагч болгож, globals.css-ийн Tailwind theme тэднийг ашиглана.
   colors: {
-    primary: "#0b5c8a",
-    accent: "#3fb6c9",
+    bg: "#F2F6F5",
+    ink: "#0D3446",
+    primary: "#1F7A80",
+    accent: "#5AA6D6", // зөвхөн чимэглэл — текстэд бүү хэрэглэ (2.45:1)
+    line: "#C9D6D4", // зөвхөн чимэглэлийн шугам
+    // AA-д зориулсан туслах өнгө (контрастыг bg #F2F6F5 дээр шалгасан)
+    muted: "#4A6670", // туслах текст 5.63:1
+    field: "#6E8A90", // оролтын хүрээ 3.38:1 (WCAG 1.4.11)
+    danger: "#B42318", // алдаа 6.03:1
+    primaryDark: "#17626A", // товч hover, цагаан текст 7.02:1
+    accentTint: "#DDEDF7", // badge дэвсгэр, ink текст 10.98:1
+    primaryTint: "#D6EBEA", // badge дэвсгэр, ink текст 10.60:1
+    white: "#FFFFFF",
   },
+
+  nav: [
+    { href: "/uilchilgee", label: "Үйлчилгээ" },
+    { href: "/buteegdekhuun", label: "Бүтээгдэхүүн" },
+    { href: "/asuult", label: "Түгээмэл асуулт" },
+    { href: "/kholboo-barikh", label: "Холбоо барих" },
+  ],
+  orderCta: { href: "/zakhialga", label: "Захиалах" },
 
   contact: {
     phone: "77001234",

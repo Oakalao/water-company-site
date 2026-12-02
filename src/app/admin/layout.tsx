@@ -6,5 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="flex flex-1 flex-col bg-slate-50">{children}</div>;
+  return <div className="flex flex-1 flex-col bg-bg">{children}</div>;
 }

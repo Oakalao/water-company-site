@@ -1,18 +1,104 @@
 @import "tailwindcss";
 
-/* Өнгө, фонтын токенуудыг дизайн системийн алхамд эцэслэнэ. */
-:root {
-  --background: #ffffff;
-  --foreground: #10202b;
-}
-
+/*
+ * Дизайн токенууд.
+ * Өнгөний утгууд src/config/site.ts-д байна; layout.tsx тэдгээрийг
+ * <html style="--brand-*"> болгон тавьдаг. Энд зөвхөн Tailwind-д холбоно.
+ * Градиент, усны дусал icon, hover анимаци хэрэглэхгүй.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--brand-bg);
+  --color-ink: var(--brand-ink);
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-primary-dark);
+  --color-accent: var(--brand-accent);
+  --color-line: var(--brand-line);
+  --color-muted: var(--brand-muted);
+  --color-field: var(--brand-field);
+  --color-danger: var(--brand-danger);
+  --color-accent-tint: var(--brand-accent-tint);
+  --color-primary-tint: var(--brand-primary-tint);
+  --color-white: var(--brand-white);
+
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-sans: var(--font-golos), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+@theme {
+  /* Масштаб 16 / 20 / 25 / 31 / 39 / 49px (1.25 харьцаа) */
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
+  --text-h4: 1.5625rem;
+  --text-h4--line-height: 1.3;
+  --text-h3: 1.9375rem;
+  --text-h3--line-height: 1.2;
+  --text-h2: 2.4375rem;
+  --text-h2--line-height: 1.15;
+  --text-h1: 3.0625rem;
+  --text-h1--line-height: 1.08;
+
+  /* Радиус: оролт 6, товч 10, карт 14 */
+  --radius-input: 6px;
+  --radius-button: 10px;
+  --radius-card: 14px;
+
+  /* Мөрийн урт ≤ 70 тэмдэгт */
+  --container-prose: 70ch;
+
+  /* Hero-ийн ус ачааллахад НЭГ удаа өгсөнө. Өөр газар хөдөлгөөн байхгүй. */
+  --animate-water-clip: water-clip 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes water-clip {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(var(--waterline) 0 0 0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
